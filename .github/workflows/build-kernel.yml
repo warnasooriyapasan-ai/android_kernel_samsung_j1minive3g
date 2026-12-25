@@ -1,0 +1,54 @@
+name: Build SM-J106H (j1minive3g) Kernel
+
+on:
+  push:
+    branches:
+      - APIE_MEA
+  workflow_dispatch:
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential cpio device-tree-compiler flex \
+            libncurses5-dev libssl-dev lzop python3 zlib1g-dev
+
+      - name: Download arm-eabi-4.8 toolchain
+        run: |
+          git clone --depth=1 https://github.com/Mustaavalkosta/android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.8.git /tmp/arm-eabi-4.8
+          /tmp/arm-eabi-4.8/bin/arm-eabi-gcc --version
+
+      - name: Build zImage, DTBs, and modules
+        run: |
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=/tmp/arm-eabi-4.8/bin/arm-eabi-
+          mkdir -p out
+          make O=out HOSTCFLAGS="-fcommon" j1minive3g-dt_defconfig
+          make O=out HOSTCFLAGS="-fcommon" -j$(nproc) zImage dtbs modules
+
+      - name: Collect build artifacts
+        run: |
+          mkdir -p artifacts/dtb artifacts/modules
+          cp out/arch/arm/boot/zImage artifacts/
+          cp out/arch/arm/boot/Image artifacts/ || true
+          find out/arch/arm/boot/dts -name "*.dtb" -exec cp -f {} artifacts/dtb/ \;
+          find out -name "*.ko" -exec cp -f {} artifacts/modules/ \;
+          ls -lh artifacts/ artifacts/dtb/ artifacts/modules/
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: j1minive3g-kernel
+          path: artifacts/
+          retention-days: 14
