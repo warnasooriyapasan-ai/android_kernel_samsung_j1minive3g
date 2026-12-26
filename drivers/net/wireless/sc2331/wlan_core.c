@@ -23,7 +23,7 @@
 
 wlan_info_t g_wlan = { 0 };
 
-unsigned int g_dbg = 0xFFFFFFFF;
+unsigned int g_dbg = 0x0;
 
 void core_up(void)
 {
@@ -1286,7 +1286,7 @@ int wlan_module_init(struct device *dev)
 		printke("Couldn't create the /proc/lte_concur \n");
 	}
 	g_dbg = 0x0;
-	SET_BIT(g_dbg, 1);
+	/* Default SC2331 debug logs off to avoid dmesg spam; re-enable via debugfs */
 	printke("%s ok!\n", __func__);
 	return OK;
 }
