@@ -245,12 +245,12 @@ void gpio_timer_handler(unsigned long data)
 		sleep_para.gpio_opt_tag = 1;
 		mod_timer(&(sleep_para.gpio_timer),\
 			jiffies + msecs_to_jiffies(sleep_para.ack_high_time));//   250<300<2000-1500
-		SDIOTRAN_ERR("ack high");
+		SDIOTRAN_DEBUG("ack high");
 	}
 	else
 	{
 		sleep_para.gpio_opt_tag = 0;
-		SDIOTRAN_ERR("gpio_opt_tag=0\n" );
+		SDIOTRAN_DEBUG("gpio_opt_tag=0\n" );
 	}
 }
 
@@ -273,8 +273,8 @@ unsigned int irq_count_change = 0;
 unsigned int irq_count_change_last = 0;
 bool get_sprd_marlin_status(void)
 {
-	printk(KERN_INFO "irq_count_change:%d\n",irq_count_change);
-	printk(KERN_INFO "irq_count_change_last:%d\n",irq_count_change_last);
+	SDIOTRAN_DEBUG("irq_count_change:%d",irq_count_change);
+	SDIOTRAN_DEBUG("irq_count_change_last:%d",irq_count_change_last);
 
 	if((irq_count_change == 0)&&(irq_count_change_last == 0))
 		return 1;
@@ -380,20 +380,20 @@ int set_marlin_wakeup(uint32 chn,uint32 user_id)
 		if(gpio_get_value(sdio_data->wake_ack))  //bt ack 250ms
 		{
 			spin_unlock_irqrestore(&sleep_spinlock, flags);
-			SDIOTRAN_ERR("%d-high,user_id-%d \n", sdio_data->wake_ack,user_id);
+			SDIOTRAN_DEBUG("%d-high,user_id-%d", sdio_data->wake_ack,user_id);
 			return -2;
 		}
 		
 		if(0 != ack_gpio_status) //bt ack low,then lose the marlinwake irq
 		{
 			spin_unlock_irqrestore(&sleep_spinlock, flags);
-			SDIOTRAN_ERR("ack_gpio_status-%d\n", ack_gpio_status);
+			SDIOTRAN_DEBUG("ack_gpio_status-%d", ack_gpio_status);
 			return -2;
 		}
 		if(0 == atomic_read(&(set_marlin_cmplete)))  //last wakeup don't complete
 		{
 			spin_unlock_irqrestore(&sleep_spinlock, flags);
-			SDIOTRAN_ERR("set_marlin_complete -%d\n",  set_marlin_cmplete);
+			SDIOTRAN_DEBUG("set_marlin_complete -%d", set_marlin_cmplete);
 			return -3;
 		}
 		
@@ -412,7 +412,7 @@ int set_marlin_wakeup(uint32 chn,uint32 user_id)
 		gpio_direction_output(sdio_data->wake_out,1);
 		spin_unlock_irqrestore(&sleep_spinlock, flags);
 		
-		SDIOTRAN_ERR("%d-1\n", sdio_data->wake_out );
+		SDIOTRAN_DEBUG("%d-1", sdio_data->wake_out);
 		
 		if((0x1 == user_id) ||(0x3 == user_id))
 		{
@@ -453,7 +453,7 @@ int set_marlin_sleep(uint32 chn,uint32 user_id)
 			bt_wake_flag = 0;
 		}
 		atomic_set(&gpioreq_need_pulldown, 0);//sleep_para.gpioreq_need_pulldown = 0;
-		SDIOTRAN_ERR("gpio%d-0,user_id-%d\n", sdio_data->wake_out, user_id);
+		SDIOTRAN_DEBUG("gpio%d-0,user_id-%d", sdio_data->wake_out, user_id);
 	}
 #endif
 	return 0;
